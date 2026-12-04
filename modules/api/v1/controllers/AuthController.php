@@ -4,6 +4,7 @@ namespace app\modules\api\v1\controllers;
 
 use app\modules\api\v1\controllers\ApiController;
 use app\modules\api\v1\forms\RegisterForm;
+use app\modules\api\v1\forms\LoginForm;
 use Yii;
 use yii\web\UploadedFile;
 
@@ -24,6 +25,18 @@ class AuthController extends ApiController
 
     if ($form->register()) {
       return $this->noContent();
+    }
+
+    return $this->validationError($form->errors);
+  }
+
+  public function actionLogin()
+  {
+    $form = new LoginForm();
+    $form->load(Yii::$app->request->post(), '');
+
+    if ($user = $form->login()) {
+      return $this->success(['token' => $user->token]);
     }
 
     return $this->validationError($form->errors);
