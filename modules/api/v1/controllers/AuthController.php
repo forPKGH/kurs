@@ -5,6 +5,8 @@ namespace app\modules\api\v1\controllers;
 use app\modules\api\v1\controllers\ApiController;
 use app\modules\api\v1\forms\RegisterForm;
 use app\modules\api\v1\forms\LoginForm;
+use app\modules\api\v1\resources\DoctorResource;
+use app\modules\api\v1\resources\UserResource;
 use Yii;
 use yii\web\UploadedFile;
 
@@ -40,5 +42,19 @@ class AuthController extends ApiController
     }
 
     return $this->validationError($form->errors);
+  }
+
+  public function actionDoctors()
+  {
+    $doctors = DoctorResource::find()->where(['is_active' => 1])->all();
+
+    return $this->success($doctors);
+  }
+
+  public function actionMe()
+  {
+    $user = UserResource::findOne(Yii::$app->user->id);
+
+    return $this->success($user);
   }
 }
