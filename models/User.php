@@ -1,97 +1,54 @@
 <?php
 
-declare(strict_types=1);
-
 namespace app\models;
 
-use yii\base\BaseObject;
+use Yii;
+use yii\db\ActiveRecord;
 use yii\web\IdentityInterface;
 
-class User extends BaseObject implements IdentityInterface
+class User extends ActiveRecord implements IdentityInterface
 {
-    public int|string $id = '';
-    public string $username = '';
-    public string $passwordHash = '';
-    public string $authKey = '';
-    public string $accessToken = '';
-    private static array $_users = [
-        '100' => [
-            'id' => '100',
-            'username' => 'admin',
-            // password: admin
-            'passwordHash' => '$2y$13$gYAywKSkhfZDq9FLNdm7buKnvlRxDexf5xipSMAxQPDUxpaptmZJu',
-            'authKey' => 'test100key',
-            'accessToken' => '100-token',
-        ],
-        '101' => [
-            'id' => '101',
-            'username' => 'demo',
-            // password: demo
-            'passwordHash' => '$2y$13$alRLq1PGVMlGYwS/Y3iy3ewQns1Z8ol8Iq6Zb5k7ZwEhblA1aL29y',
-            'authKey' => 'test101key',
-            'accessToken' => '101-token',
-        ],
-    ];
-    /**
-     * {@inheritdoc}
-     */
-    public static function findIdentity($id): static|null
-    {
-        return isset(self::$_users[$id]) ? new static(self::$_users[$id]) : null;
-    }
+  public static function tableName()
+  {
+    return '{{%users}}';
+  }
 
-    /**
-     * {@inheritdoc}
-     */
-    public static function findIdentityByAccessToken($token, $type = null): static|null
-    {
-        foreach (self::$_users as $user) {
-            if ($user['accessToken'] === $token) {
-                return new static($user);
-            }
-        }
+  public static function findIdentity($id): static|null
+  {
+    return static::findOne(['id' => $id, 'is_active' => 1]);
+  }
 
-        return null;
-    }
+  public static function findIdentityByAccessToken($token, $type = null): static|null
+  {
+    return static::findOne(['token' => $token, 'is_active' => 1]);
+  }
+  public function getId(): int|string
+  {
+    return $this->id;
+  }
 
-    /**
-     * Finds user by username
-     *
-     * @param string $username
-     * @return static|null
-     */
-    public static function findByUsername(string $username): static|null
-    {
-        foreach (self::$_users as $user) {
-            if (strcasecmp($user['username'], $username) === 0) {
-                return new static($user);
-            }
-        }
+  public function getAuthKey(): string|null
+  {
+    return null;
+  }
 
-        return null;
-    }
+  public function validateAuthKey($authKey): bool
+  {
+    return false;
+  }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getId(): int|string
-    {
-        return $this->id;
-    }
+  public function validatePassword($password): bool
+  {
+    return Yii::$app->security->validatePassword($password, $this->password);
+  }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getAuthKey(): string|null
-    {
-        return $this->authKey;
-    }
+  public function setPassword($password): void
+  {
+    $this->password = Yii::$app->security->generatePasswordHash($password);
+  }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function validateAuthKey($authKey): bool
-    {
-        return $this->authKey === $authKey;
-    }
+  public function generateToken()
+  {
+    return $this->token = Yii::$app->security->generateRandomString(64);
+  }
 }
