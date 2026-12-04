@@ -42,6 +42,7 @@ $config = [
             'on beforeSend' => function ($event) {
                 $response = $event->sender;
                 if ($response->data !== null && !$response->isSuccessful) {
+                    $response->format = \yii\web\Response::FORMAT_JSON;
                     $statusCode = $response->statusCode;
                     $message = $response->data['message'] ?? 'Error';
 
