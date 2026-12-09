@@ -18,11 +18,14 @@ class Medicine extends ActiveRecord
 
   public function getBatches()
   {
-    // TODO: hasMany Batch (after adding Batch model)  
+    return $this->hasMany(Batch::class, ['medicine_id' => 'id']);
   }
 
   public function getTotalQuantity()
   {
-    return 0; // TODO: sum quantity of non-expired batches
+    return (int) $this->getBatches()
+      ->andWhere(['>=', 'expiration_date', date('Y-m-d')])
+      ->andWhere(['>', 'quantity', 0])
+      ->sum('quantity');
   }
 }

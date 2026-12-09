@@ -59,7 +59,10 @@ class BoxController extends ApiController
       throw new NotFoundHttpException;
     }
 
-    // TODO: check non-empty batches (after adding Batch model)
+    if ($box->getBatches()->andWhere(['>', 'quantity', 0])->exists()) {
+      return $this->validationError(['box' => ['Невозможно удалить ящик, в котором находятся партии медикаментов']]);
+    }
+
     $box->delete();
     return $this->noContent();
   }

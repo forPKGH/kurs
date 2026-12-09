@@ -15,7 +15,7 @@ class Box extends ActiveRecord
   {
     return [
       'id',
-      'number' => (int)$this->number,
+      'number' => fn() => (int)$this->number,
       'name',
       'description'
     ];
@@ -23,6 +23,6 @@ class Box extends ActiveRecord
 
   public function getBatches()
   {
-    // TODO: check non-empty batches (after adding Batch model)
+    return $this->hasMany(Batch::class, ['box_id' => 'id']);
   }
 }
