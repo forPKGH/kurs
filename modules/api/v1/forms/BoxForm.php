@@ -10,6 +10,13 @@ class BoxForm extends Model
   public const SCENARIO_CREATE = 'create';
   public const SCENARIO_UPDATE = 'update';
 
+  public function scenarios(): array
+  {
+    $scenarios = parent::scenarios();
+    $scenarios[self::SCENARIO_UPDATE] = ['number', 'name', 'description'];
+    return $scenarios;
+  }
+
   public $number;
   public $name;
   public $description;
