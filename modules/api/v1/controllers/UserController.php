@@ -72,10 +72,6 @@ class UserController extends ApiController
       throw new \yii\web\NotFoundHttpException();
     }
 
-    if ($user->id === Yii::$app->user->id) {
-      return $this->validationError(['user' => ['Нельзя удалить собственную учётную запись']]);
-    }
-
     $uploadDir = Yii::getAlias('@webroot/assets/upload/');
     if ($user->avatar && is_file($uploadDir . $user->avatar)) {
       unlink($uploadDir . $user->avatar);

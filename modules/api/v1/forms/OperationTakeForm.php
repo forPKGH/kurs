@@ -58,16 +58,23 @@ class OperationTakeForm extends Model
         $batch->save(false);
 
         $remainingToTake -= $takeFromBatch;
-        $boxesToOpen[] = [
-          'box_id' => (int)$batch->box_id,
-          'take_from_box' => $takeFromBatch,
-        ];
+        $boxId = (int)$batch->box_id;
+        if (!isset($boxesToOpen[$boxId])) {
+          $boxesToOpen[$boxId] = 0;
+        }
+        $boxesToOpen[$boxId] += $takeFromBatch;
         $batchesLog[] = [
           'batch_id' => $batch->id,
           'box_id' => (int)$batch->box_id,
           'take_from_box' => $takeFromBatch,
         ];
       }
+
+      $boxesToOpen = array_map(
+        static fn($boxId, $quantity) => ['box_id' => $boxId, 'take_from_box' => $quantity],
+        array_keys($boxesToOpen),
+        array_values($boxesToOpen)
+      );
 
       $medicine = Medicine::findOne($this->medicine_id);
       $op = Operation::record('take', $medicine, $requestedQty, $batchesLog);

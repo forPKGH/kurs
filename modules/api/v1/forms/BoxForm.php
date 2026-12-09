@@ -47,7 +47,8 @@ class BoxForm extends Model
     $box = $box ?? new Box();
     $attributes = array_filter(
       $this->getAttributes(['number', 'name', 'description']),
-      fn($value) => $value !== null
+      fn($value, $key) => $value !== null && ($value !== '' || $key === 'description'),
+      ARRAY_FILTER_USE_BOTH
     );
     $box->setAttributes($attributes, false);
 

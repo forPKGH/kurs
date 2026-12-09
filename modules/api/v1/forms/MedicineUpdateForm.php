@@ -36,7 +36,8 @@ class MedicineUpdateForm extends Model
 
     $attributes = array_filter(
       $this->getAttributes(['name', 'category_id', 'min_quantity', 'description']),
-      fn($value) => $value !== null && $value !== ''
+      fn($value, $key) => $value !== null && ($value !== '' || $key === 'description'),
+      ARRAY_FILTER_USE_BOTH
     );
 
     $medicine->setAttributes($attributes, false);

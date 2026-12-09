@@ -57,7 +57,7 @@ class m261202_073927_seed_data extends Migration
     {
         $this->delete('{{%boxes}}', ['id' => [1, 2, 3, 4, 5]]);
         $this->delete('{{%categories}}', ['id' => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]]);
-        $this->delete('{{%users}}', ['id' => [1, 2, 3]]);
+        $this->delete('{{%users}}', ['id' => [1, 2, 3, 4]]);
     }
 
     /*

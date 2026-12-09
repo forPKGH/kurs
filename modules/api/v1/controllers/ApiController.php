@@ -21,8 +21,10 @@ class ApiController extends Controller
       'class' => \yii\filters\Cors::class,
       'cors' => [
         'Origin' => ['*'],
-        'Access-Control-Request-Method' => ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'],
-        'Access-Control-Request-Headers' => ['*']
+        'Access-Control-Request-Method' => ['*'],
+        'Access-Control-Request-Headers' => ['*'],
+        'Access-Control-Allow-Headers' => ['*'],
+        'Access-Control-Allow-Credentials' => false,
       ]
     ];
 
@@ -39,6 +41,11 @@ class ApiController extends Controller
     ];
 
     return $behaviors;
+  }
+
+  public function actionOptions()
+  {
+    return $this->noContent();
   }
 
   protected function success($data, int $code = 200)

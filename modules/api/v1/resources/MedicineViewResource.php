@@ -24,8 +24,6 @@ class MedicineViewResource extends Medicine
         'quantity' => (int)$b->quantity,
         'expiration_date' => $b->expiration_date,
       ], $this->getBatches()
-        ->andWhere(['>=', 'expiration_date', date('Y-m-d')])
-        ->andWhere(['>', 'quantity', 0])
         ->orderBy(['expiration_date' => SORT_ASC])
         ->all()),
     ];

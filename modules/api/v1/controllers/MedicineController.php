@@ -2,6 +2,7 @@
 
 namespace app\modules\api\v1\controllers;
 
+use app\models\Batch;
 use app\models\Medicine;
 use app\modules\api\v1\controllers\ApiController;
 use app\modules\api\v1\forms\MedicineCreateForm;
@@ -91,12 +92,23 @@ class MedicineController extends ApiController
       throw new NotFoundHttpException;
     }
 
+    $photo = $medicine->photo;
     $uploadDir = Yii::getAlias('@webroot/assets/upload/');
-    if ($medicine->photo && is_file($uploadDir . $medicine->photo)) {
-      unlink($uploadDir . $medicine->photo);
+
+    $transaction = Yii::$app->db->beginTransaction();
+    try {
+      Batch::deleteAll(['medicine_id' => $medicine->id]);
+      $medicine->delete();
+      $transaction->commit();
+    } catch (\Throwable $e) {
+      $transaction->rollBack();
+      throw $e;
     }
 
-    $medicine->delete();
+    if ($photo && is_file($uploadDir . $photo)) {
+      unlink($uploadDir . $photo);
+    }
+
     return $this->noContent();
   }
 }

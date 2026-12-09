@@ -2,6 +2,7 @@
 
 namespace app\modules\api\v1\controllers;
 
+use app\models\Batch;
 use app\models\Box;
 use app\modules\api\v1\controllers\ApiController;
 use app\modules\api\v1\forms\BoxForm;
@@ -63,7 +64,16 @@ class BoxController extends ApiController
       return $this->validationError(['box' => ['Невозможно удалить ящик, в котором находятся партии медикаментов']]);
     }
 
-    $box->delete();
+    $transaction = Yii::$app->db->beginTransaction();
+    try {
+      Batch::deleteAll(['box_id' => $box->id, 'quantity' => 0]);
+      $box->delete();
+      $transaction->commit();
+    } catch (\Throwable $e) {
+      $transaction->rollBack();
+      throw $e;
+    }
+
     return $this->noContent();
   }
 }
