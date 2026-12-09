@@ -20,7 +20,7 @@ class RegisterForm extends Model
     return [
       [['first_name', 'last_name', 'patronymic', 'password'], 'required'],
       [['first_name', 'last_name', 'patronymic'], 'string', 'min' => 2, 'max' => 100],
-      [['first_name', 'last_name', 'patronymic'], 'match', 'pattern' => '/^[а-яА-ЯёЁa-zA-Z]+$/u'],
+      [['first_name', 'last_name', 'patronymic'], 'match', 'pattern' => '/^[а-яА-ЯёЁa-zA-Z\-]+$/u'],
       ['password', 'string', 'min' => 6],
       ['password',  'match', 'pattern' => '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/'],
       ['avatar', 'file', 'skipOnEmpty' => true, 'extensions' => ['jpg', 'jpeg', 'png'], 'maxSize' => 2 * 1024 * 1024],

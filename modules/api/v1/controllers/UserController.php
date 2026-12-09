@@ -42,9 +42,9 @@ class UserController extends ApiController
         'role' => $user->role,
         'is_active' => (int)$user->is_active,
       ]);
-    } else {
-      return $this->validationError($form->errors);
     }
+
+    return $this->validationError($form->errors);
   }
 
   public function actionUpdate($id)
@@ -60,9 +60,9 @@ class UserController extends ApiController
 
     if ($form->update($user)) {
       return $this->success($user);
-    } else {
-      return $this->validationError($form->errors);
     }
+
+    return $this->validationError($form->errors);
   }
 
   public function actionDelete($id)

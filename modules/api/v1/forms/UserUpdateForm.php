@@ -21,7 +21,7 @@ class UserUpdateForm extends Model
   {
     return [
       [['first_name', 'last_name', 'patronymic'], 'string', 'min' => 2, 'max' => 100],
-      [['first_name', 'last_name', 'patronymic'], 'match', 'pattern' => '/^[а-яА-ЯёЁa-zA-Z]+$/u'],
+      [['first_name', 'last_name', 'patronymic'], 'match', 'pattern' => '/^[а-яА-ЯёЁa-zA-Z\-]+$/u'],
       ['password', 'string', 'min' => 6],
       ['password',  'match', 'pattern' => '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/'],
       ['role', 'in', 'range' => ['doctor', 'pharmacist', 'admin']],
