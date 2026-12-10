@@ -1,10 +1,15 @@
 <?php
 
+$local = __DIR__ . '/db.local.php';
+if (is_file($local)) {
+    return require $local;
+}
+
 return [
     'class' => \yii\db\Connection::class,
-    'dsn' => 'mysql:host=localhost;dbname=ababkova_k',
-    'username' => 'ababkova_k',
-    'password' => '2(tB$GR3l^$wrS0B',
+    'dsn' => getenv('DB_DSN') ?: 'mysql:host=localhost;dbname=ababkova_k',
+    'username' => getenv('DB_USERNAME') ?: 'root',
+    'password' => getenv('DB_PASSWORD') ?: '',
     'charset' => 'utf8',
 
     // Schema cache options (for production environment)

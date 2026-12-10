@@ -1,0 +1,11 @@
+<?php
+
+// Скопируйте этот файл в config/db.local.php и укажите параметры подключения к MariaDB.
+// Файл config/db.local.php исключён из Git.
+return [
+    'class' => \yii\db\Connection::class,
+    'dsn' => 'mysql:host=localhost;dbname=ababkova_k',
+    'username' => 'your_db_user',
+    'password' => 'your_db_password',
+    'charset' => 'utf8',
+];

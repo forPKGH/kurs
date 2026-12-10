@@ -3,6 +3,7 @@
 namespace app\modules\api\v1\forms;
 
 use app\models\Batch;
+use app\models\Box;
 use app\models\Medicine;
 use app\models\Operation;
 use Yii;
@@ -70,8 +71,18 @@ class OperationTakeForm extends Model
         ];
       }
 
+      $boxNumbers = Box::find()
+        ->select(['number', 'id'])
+        ->where(['id' => array_keys($boxesToOpen)])
+        ->indexBy('id')
+        ->column();
+
       $boxesToOpen = array_map(
-        static fn($boxId, $quantity) => ['box_id' => $boxId, 'take_from_box' => $quantity],
+        static fn($boxId, $quantity) => [
+          'box_id' => $boxId,
+          'box_number' => isset($boxNumbers[$boxId]) ? (int)$boxNumbers[$boxId] : null,
+          'take_from_box' => $quantity,
+        ],
         array_keys($boxesToOpen),
         array_values($boxesToOpen)
       );

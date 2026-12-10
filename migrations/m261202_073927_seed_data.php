@@ -23,8 +23,8 @@ class m261202_073927_seed_data extends Migration
             [
                 [1, 'Иван', 'Иванов', 'Иванович', Yii::$app->security->generatePasswordHash('Test111!'), 'admin', 1],
                 [2, 'Ивана', 'Ивановна', 'Ивановна', Yii::$app->security->generatePasswordHash('Test222!'), 'pharmacist', 1],
-                [3, 'Владимир', 'Владимиров', 'Владимирович', Yii::$app->security->generatePasswordHash('Test333!'), 'doctor', 1],
-                [4, 'Владимир', 'Владимиров', 'Владимирович', Yii::$app->security->generatePasswordHash('Test444!'), 'doctor', 0],
+                [3, 'Владимир', 'Владимиров', 'Владимирович', Yii::$app->security->generatePasswordHash('Test333!'), 'doctor', 0],
+                [4, 'Владимир', 'Владимиров', 'Владимирович', Yii::$app->security->generatePasswordHash('Test444!'), 'doctor', 1],
             ]
         );
 

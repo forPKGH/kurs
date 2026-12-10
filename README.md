@@ -1,234 +1,165 @@
-<p align="center">
-    <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="https://www.yiiframework.com/image/design/logo/yii3_full_for_dark.svg">
-        <source media="(prefers-color-scheme: light)" srcset="https://www.yiiframework.com/image/design/logo/yii3_full_for_light.svg">
-        <img src="https://www.yiiframework.com/image/design/logo/yii3_full_for_light.svg" alt="Yii Framework" height="100">
-    </picture>
-    <h1 align="center">Yii 2 Basic Project Template</h1>
-    <br>
-</p>
+# REST API «Инвентаризация»
 
-Yii 2 Basic Project Template is a skeleton [Yii 2](https://www.yiiframework.com/) application best for
-rapidly creating small projects.
+Серверное приложение для учёта медикаментов, партий, ящиков хранения и операций
+(приёмка, выдача по FEFO, списание). Разработано на Yii2 (PHP 8.2+) и MariaDB.
 
-The template contains the basic features including user login/logout and a contact page.
-It includes all commonly used configurations that would allow you to focus on adding new
-features to your application.
+- Production: <https://k-ababkova.xn--80ahdri7a.site>
+- Репозиторий: <https://github.com/forPKGH/kurs.git>
+- Техническое задание: [`docs/Техническое задание.docx`](docs/Техническое%20задание.docx)
+- Postman-коллекция: [`kurs-collection.postman_collection.json`](kurs-collection.postman_collection.json)
+- Дамп базы данных: [`ababkova_k.sql`](ababkova_k.sql)
 
-[![Latest Stable Version](https://img.shields.io/packagist/v/yiisoft/yii2-app-basic.svg?style=for-the-badge&label=Stable&logo=packagist)](https://packagist.org/packages/yiisoft/yii2-app-basic)
-[![Total Downloads](https://img.shields.io/packagist/dt/yiisoft/yii2-app-basic.svg?style=for-the-badge&label=Downloads)](https://packagist.org/packages/yiisoft/yii2-app-basic)
-[![build](https://img.shields.io/github/actions/workflow/status/yiisoft/yii2-app-basic/build.yml?style=for-the-badge&logo=github&label=Build)](https://github.com/yiisoft/yii2-app-basic/actions?query=workflow%3Abuild)
-[![codecov](https://img.shields.io/codecov/c/github/yiisoft/yii2-app-basic.svg?style=for-the-badge&logo=codecov&logoColor=white&label=Codecov)](https://codecov.io/gh/yiisoft/yii2-app-basic)
-[![Static Analysis](https://img.shields.io/github/actions/workflow/status/yiisoft/yii2-app-basic/static.yml?style=for-the-badge&label=Static)](https://github.com/yiisoft/yii2-app-basic/actions/workflows/static.yml)
+## Стек
 
-<picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/images/home-light.png">
-    <img src="docs/images/home-light.png" alt="Web Application Basic">
-</picture>
+- PHP 8.2+, Yii2 Basic
+- MariaDB / MySQL
+- Composer
+- Postman / Newman
 
-## Docker
+## Роли
 
-[![Apache](https://img.shields.io/github/actions/workflow/status/yiisoft/yii2-app-basic/docker.yml?style=for-the-badge&logo=apache&label=Apache)](https://github.com/yiisoft/yii2-app-basic/actions/workflows/docker.yml)
+| Роль | Возможности |
+|---|---|
+| `guest` | регистрация, вход, публичный список сотрудников, CORS preflight |
+| `doctor` | просмотр категорий, медикаментов, ящиков; выдача препарата по FEFO; свой журнал операций |
+| `pharmacist` | справочники и карточки медикаментов, приёмка и списание партий, полный журнал операций |
+| `admin` | пользователи, подтверждение заявок и роли, управление ящиками |
 
-DIRECTORY STRUCTURE
--------------------
+Новая учётная запись создаётся с ролью `doctor` и `is_active = 0`. Вход возможен
+только после подтверждения администратором.
 
-      assets/             contains assets definition
-      commands/           contains console commands (controllers)
-      config/             contains application configurations
-      controllers/        contains Web controller classes
-      mail/               contains view files for e-mails
-      models/             contains model classes
-      runtime/            contains files generated during runtime
-      tests/              contains various tests for the basic application
-      vendor/             contains dependent 3rd-party packages
-      views/              contains view files for the Web application
-      web/                contains the entry script and Web resources
+## Развёртывание
 
-REQUIREMENTS
-------------
+1. Установить зависимости:
 
-The minimum requirement by this project template that your Web server supports PHP 8.2.
+   ```bash
+   composer install
+   ```
 
-INSTALLATION
-------------
+2. Создать базу данных и импортировать дамп:
 
-> [!IMPORTANT]
-> - The minimum required [PHP](https://www.php.net/) version of Yii is PHP `8.2`.
+   ```bash
+   mysql -u <user> -p <database> < ababkova_k.sql
+   ```
 
-## Install via Composer
+3. Настроить подключение к БД. Скопировать пример и указать параметры:
 
-If you do not have [Composer](https://getcomposer.org/), you may install it by following the instructions
-at [getcomposer.org](https://getcomposer.org/doc/00-intro.md#installation-nix).
+   ```bash
+   cp config/db.local.php.example config/db.local.php
+   ```
 
-You can then install this project template using the following command:
+   Файл `config/db.local.php` исключён из Git. Если его нет, используются
+   переменные окружения `DB_DSN`, `DB_USERNAME`, `DB_PASSWORD`.
 
-~~~
-composer create-project --prefer-dist yiisoft/yii2-app-basic basic
-~~~
+4. Направить Document Root на каталог `web`.
 
-Now you should be able to access the application through the following URL, assuming `basic` is the directory
-directly under the Web root.
+5. Проверить права на запись в `assets/upload/` (загрузка аватарок и фотографий).
 
-~~~
-http://localhost/basic/web/
-~~~
+6. Применить миграции (для чистой БД):
 
-## Install from an Archive File
+   ```bash
+   php yii migrate
+   ```
 
-Extract the archive file downloaded from [yiiframework.com](https://www.yiiframework.com/download/) to
-a directory named `basic` that is directly under the Web root.
+## Тестовые учётные записи (seed)
 
-Set cookie validation key in `config/web.php` file to some random secret string:
+| ID | Роль | Пароль | Статус |
+|---|---|---|---|
+| 1 | admin | `Test111!` | активен |
+| 2 | pharmacist | `Test222!` | активен |
+| 3 | doctor | `Test333!` | не подтверждён |
+| 4 | doctor | `Test444!` | активен |
 
-```php
-'request' => [
-    // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-    'cookieValidationKey' => '<secret random string goes here>',
-],
+## Формат ответов
+
+Успешный ответ:
+
+```json
+{ "data": { } }
 ```
 
-You can then access the application through the following URL:
+Ошибка:
 
-~~~
-http://localhost/basic/web/
-~~~
-
-## Install with Docker
-
-Update your vendor packages
-
-    docker-compose run --rm php composer update --prefer-dist
-    
-Run the installation triggers (creating cookie validation code)
-
-    docker-compose run --rm php composer install    
-    
-Start the container
-
-    docker-compose up -d
-    
-You can then access the application through the following URL:
-
-    http://127.0.0.1:8000
-
-Run tests inside the container
-
-    docker compose exec -T php vendor/bin/codecept build
-    docker compose exec -T php vendor/bin/codecept run
-
-**NOTES:** 
-- Minimum required Docker engine version `17.04` for development (see [Performance tuning for volume mounts](https://docs.docker.com/docker-for-mac/osxfs-caching/))
-- The default configuration uses a host-volume in your home directory `~/.composer-docker/cache` for Composer caches
-
-
-CONFIGURATION
--------------
-
-## Database
-
-Edit the file `config/db.php` with real data, for example:
-
-```php
-return [
-    'class' => 'yii\db\Connection',
-    'dsn' => 'mysql:host=localhost;dbname=yii2basic',
-    'username' => 'root',
-    'password' => '1234',
-    'charset' => 'utf8',
-];
+```json
+{
+  "error": {
+    "code": 422,
+    "message": "Validation error",
+    "errors": { "field": ["Текст ошибки"] }
+  }
+}
 ```
 
-**NOTES:**
-- Yii won't create the database for you, this has to be done manually before you can access it.
-- Check and edit the other files in the `config/` directory to customize your application as required.
-- Refer to the README in the `tests` directory for information specific to basic application tests.
+Коды: `200`, `201`, `204`, `401`, `403`, `404`, `422`.
 
-TESTING
--------
+CORS: `Access-Control-Allow-Origin: *`, preflight `OPTIONS /api/*` возвращает `204`.
 
-Tests are located in `tests` directory. They are developed with [Codeception PHP Testing Framework](https://codeception.com/).
-By default, there are 3 test suites:
+## Эндпоинты
 
-- `unit`
-- `functional`
-- `acceptance`
+| Метод | Путь | Доступ | Назначение |
+|---|---|---|---|
+| POST | `/api/register` | guest | регистрация сотрудника (multipart, avatar) |
+| POST | `/api/login` | guest | вход, выдача Bearer-токена |
+| GET | `/api/doctors` | guest | публичный список активных сотрудников |
+| GET | `/api/me` | auth | профиль текущего пользователя |
+| GET | `/api/users` | admin | список пользователей |
+| PATCH | `/api/users/{id}/approve` | admin | подтверждение заявки и смена роли |
+| POST | `/api/users/{id}/update` | admin | редактирование пользователя (multipart) |
+| DELETE | `/api/users/{id}` | admin | удаление пользователя и аватара |
+| GET | `/api/categories` | doctor, pharmacist | список категорий |
+| POST | `/api/categories` | pharmacist | создание категории |
+| PATCH | `/api/categories/{id}` | pharmacist | редактирование категории |
+| DELETE | `/api/categories/{id}` | pharmacist | удаление категории (запрещено при наличии препаратов) |
+| GET | `/api/medicines` | doctor, pharmacist | список с остатками, фильтры `category_id`, `search` |
+| GET | `/api/medicines/{id}` | doctor, pharmacist | карточка с партиями |
+| POST | `/api/medicines` | pharmacist | создание карточки (multipart, photo) |
+| POST | `/api/medicines/{id}/update` | pharmacist | редактирование и замена фото |
+| DELETE | `/api/medicines/{id}` | pharmacist | удаление карточки и файла фото |
+| GET | `/api/batches` | pharmacist | список партий, фильтр `status=expired` |
+| POST | `/api/batches` | pharmacist | приёмка партии |
+| POST | `/api/batches/{id}/write-off` | pharmacist | списание партии |
+| POST | `/api/operations/take` | doctor | выдача по FEFO, возвращает `boxes_to_open` с `box_number` |
+| GET | `/api/operations` | doctor, pharmacist | журнал операций (врач — только свои) |
+| GET | `/api/boxes` | auth | список ящиков |
+| POST | `/api/boxes` | admin | создание ящика |
+| PATCH | `/api/boxes/{id}` | admin | редактирование ящика |
+| DELETE | `/api/boxes/{id}` | admin | удаление пустого ящика (запрещено при наличии партий) |
 
-Tests can be executed by running
+## FEFO
 
-```
-vendor/bin/codecept run --env php-builtin
-```
+При выдаче партии выбираются по возрастанию срока годности (`expiration_date ASC, id ASC`).
+В ответе `boxes_to_open` содержит `box_id`, `box_number` и `take_from_box`.
+Флаг `low_stock_warning` устанавливается, когда остаток становится ниже `min_quantity`.
 
-The command above will execute unit and functional tests. Unit tests are testing the system components, while functional
-tests are for testing user interaction.
+## Тестирование Postman
 
+Коллекция содержит 99 запросов и 206 проверок: успешные сценарии, ошибки
+валидации (422), ошибки прав доступа (401/403) и проверки удаления файлов.
 
-## Acceptance tests
+Запуск через Newman:
 
-The `acceptance` suite is configured in `tests/Acceptance.suite.yml`.
-
-### Acceptance tests (PhpBrowser)
-
-By default, acceptance tests use the `PhpBrowser` module and run against the built-in PHP web server started via the
-`php-builtin` environment.
-
-```
-# run all tests with built-in web server
-composer tests
-
-# run acceptance tests only
-vendor/bin/codecept run Acceptance --env php-builtin
-```
-
-### Acceptance tests (WebDriver + Selenium)
-
-To run acceptance tests in a real browser, switch the `acceptance` suite to use the `WebDriver` module.
-`tests/Acceptance.suite.yml` contains an example WebDriver configuration (commented).
-
-1. Download and start [Selenium Server](https://www.selenium.dev/downloads/).
-2. Install the corresponding browser driver (for example. [GeckoDriver](https://github.com/mozilla/geckodriver/releases) or
-   [ChromeDriver](https://googlechromelabs.github.io/chrome-for-testing/)).
-3. Update `tests/Acceptance.suite.yml` to enable `WebDriver` and disable `PhpBrowser`.
-4. Run:
-
-```
-vendor/bin/codecept run Acceptance --env php-builtin
+```bash
+npx newman run kurs-collection.postman_collection.json \
+  --env-var base=https://k-ababkova.xn--80ahdri7a.site
 ```
 
-## Code coverage support
+Коллекция создаёт тестовые сущности с уникальными именами и удаляет их в конце.
+Ящики определяются по номеру динамически, поэтому коллекция не зависит от
+автоинкремента `id` в конкретной базе.
 
-Code coverage is configured in `codeception.yml`. You can run your tests and collect coverage with the following command:
+## Документация
 
-```
-#collect coverage for all tests
-vendor/bin/codecept run --coverage --coverage-html --coverage-xml --env php-builtin
+Обязательные документы по ТЗ:
 
-#collect coverage only for unit tests
-vendor/bin/codecept run Unit --coverage --coverage-html --coverage-xml --env php-builtin
+- техническое задание (ГОСТ 34.602–2020) — `docs/Техническое задание.docx`;
+- пояснительная записка (ГОСТ 34.201–2020, включая текст программы по ГОСТ 19.401–78);
+- руководство администратора (ГОСТ Р ИСО/МЭК 25051–2017).
 
-#collect coverage for unit and functional tests
-vendor/bin/codecept run Functional,Unit --coverage --coverage-html --coverage-xml --env php-builtin
-```
+Пояснительная записка и руководство администратора оформляются отдельными
+документами и в репозиторий не включены.
 
-You can see code coverage output under the `tests/Support/output` directory.
+## Безопасность
 
-## Documentation
-
-- [Internals](docs/internals.md)
-
-## Support the project
-
-[![Open Collective](https://img.shields.io/badge/Open%20Collective-sponsor-7eadf1?style=for-the-badge&logo=open%20collective&logoColor=7eadf1&labelColor=555555)](https://opencollective.com/yiisoft)
-
-## Follow updates
-
-[![Official website](https://img.shields.io/badge/Powered_by-Yii_Framework-green.svg?style=for-the-badge&logo=yii)](https://www.yiiframework.com/)
-[![Follow on X](https://img.shields.io/badge/-Follow%20on%20X-1DA1F2.svg?style=for-the-badge&logo=x&logoColor=white&labelColor=000000)](https://x.com/yiiframework)
-[![Telegram](https://img.shields.io/badge/telegram-join-1DA1F2?style=for-the-badge&logo=telegram)](https://t.me/yii_framework_in_english)
-[![Slack](https://img.shields.io/badge/slack-join-1DA1F2?style=for-the-badge&logo=slack)](https://yiiframework.com/go/slack)
-
-## License
-
-[![License](https://img.shields.io/badge/License-BSD--3--Clause-brightgreen.svg?style=for-the-badge&logo=opensourceinitiative&logoColor=white&labelColor=555555)](LICENSE.md)
+Ранее реальный пароль БД попадал в `config/db.php` и историю Git. Пароль БД
+следует сменить в панели Hestia. В текущей версии credentials вынесены в
+`config/db.local.php` (исключён из Git). Не публикуйте `.vscode/sftp.json`.

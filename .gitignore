@@ -1,6 +1,12 @@
 # phpstorm project files
 .idea
 
+# local database credentials (see config/db.local.php.example)
+config/db.local.php
+
+# postman local metadata
+.postman/
+
 # visual studio code project files
 .vscode
 

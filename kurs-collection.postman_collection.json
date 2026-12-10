@@ -1,0 +1,5515 @@
+{
+  "info": {
+    "_postman_id": "a19f9c9d-603e-46e7-9831-915e2c1272fc",
+    "name": "REST API «Инвентаризация»",
+    "description": "Коллекция запросов к серверному приложению REST API «Инвентаризация».\n\nПеред запуском задайте переменную `base` (по умолчанию https://k-ababkova.сделай.site).\nЗащищённые запросы передают заголовок `Authorization: Bearer {token}`.\n\nПапки следует выполнять по порядку: тестовые сущности создаются с уникальными именами и удаляются в конце.\nДля каждой функции есть проверки успешного сценария, валидации (422) и прав доступа (401/403).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Регистрация и аутентификация",
+      "description": "ТЗ, таблицы 5–7.",
+      "item": [
+        {
+          "name": "Регистрация сотрудника (с аватаркой)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/register",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "ТЗ, таблица 5. multipart/form-data: first_name, last_name, patronymic, password, avatar (jpg/jpeg/png до 2 МБ). Успех – 204 No Content. Учётная запись создаётся с ролью doctor и is_active = 0.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "Тест",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Тестов",
+                  "type": "text"
+                },
+                {
+                  "key": "patronymic",
+                  "value": "Тестович",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "Test123!",
+                  "type": "text"
+                },
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": [
+                    "C:/Users/kirga/Pictures/{F1279791-539B-4EA9-9D2E-D8CCBED9D2C0}.png"
+                  ]
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"run_started_at\", new Date().toISOString());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Регистрация сотрудника (без аватарки)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/register",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "ТЗ, таблица 5. Поле avatar необязательно: при отсутствии файла в БД сохраняется null. Успех – 204 No Content.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "Тест",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Тестова",
+                  "type": "text"
+                },
+                {
+                  "key": "patronymic",
+                  "value": "Тестовна",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "Test123!",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Регистрация – ошибка валидации",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/register",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "ТЗ, таблица 5. Пропущены обязательные поля, пароль короче 6 символов и не содержит верхний/нижний регистр и цифры – 422 Unprocessable Entity с детализацией по полям.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "А",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "patronymic",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "123",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (422)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Validation error\");",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Field errors are returned\", function () {",
+                  "    pm.expect(body.error.errors).to.be.an(\"object\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Регистрация – неверный формат аватарки",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/register",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "register"
+              ]
+            },
+            "description": "ТЗ, таблица 5: неподдерживаемый формат изображения должен возвращать 422.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "Тест",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Файлов",
+                  "type": "text"
+                },
+                {
+                  "key": "patronymic",
+                  "value": "Тестович",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "Test123!",
+                  "type": "text"
+                },
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": [
+                    "C:/Users/kirga/AppData/Local/Temp/opencode/avatar.txt"
+                  ]
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (422)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Validation error\");",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Avatar format error is reported\", function () {",
+                  "    pm.expect(body.error.errors).to.have.property(\"avatar\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вход администратора",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "ТЗ, таблица 6. application/json: user_id, password. По умолчанию – учётная запись администратора учебного сервера (id=1, Test111!); значения вынесены в переменные admin_id / admin_password. Возвращает Bearer-токен (200).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{admin_id}},\n    \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Token is returned\", function () {",
+                  "    pm.expect(body.data.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"token_admin\", body.data.token);",
+                  "pm.collectionVariables.set(\"token\", body.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вход провизора",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "ТЗ, таблица 6. По умолчанию – провизор учебного сервера (id=2, Test222!); переменные pharmacist_id / pharmacist_password. Токен сохраняется в token_pharmacist.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{pharmacist_id}},\n    \"password\": \"{{pharmacist_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Token is returned\", function () {",
+                  "    pm.expect(body.data.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"token_pharmacist\", body.data.token);",
+                  "pm.collectionVariables.set(\"token\", body.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вход врача",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "ТЗ, таблица 6. По умолчанию – врач учебного сервера (id=4, Test444!); переменные doctor_id / doctor_password. Токен сохраняется в token_doctor.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{doctor_id}},\n    \"password\": \"{{doctor_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Token is returned\", function () {",
+                  "    pm.expect(body.data.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"token_doctor\", body.data.token);",
+                  "pm.collectionVariables.set(\"token\", body.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вход – неверный пароль",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "ТЗ, таблица 6. Неверный пароль – 401 Unauthorized с сообщением из ТЗ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{admin_id}},\n    \"password\": \"WrongPass1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Публичный список сотрудников (гость)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/doctors",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ]
+            },
+            "description": "ТЗ, таблица 7. Доступен без токена. Возвращает только активных сотрудников и только публичные поля: id, first_name, last_name, patronymic, role, avatar. Поля password и token отсутствуют."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Only public fields are returned\", function () {",
+                  "    pm.expect(body.data).to.be.an(\"array\");",
+                  "    if (body.data.length) {",
+                  "        var keys = Object.keys(body.data[0]).sort();",
+                  "        pm.expect(keys).to.eql([\"avatar\", \"first_name\", \"id\", \"last_name\", \"patronymic\", \"role\"]);",
+                  "        pm.expect(body.data[0]).to.not.have.property(\"password\");",
+                  "        pm.expect(body.data[0]).to.not.have.property(\"token\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Публичный список сотрудников (с токеном)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/doctors",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ]
+            },
+            "description": "ТЗ: публичный список доступен и авторизованному пользователю; конфиденциальные поля отсутствуют."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Only public fields are returned\", function () {",
+                  "    pm.expect(body.data).to.be.an(\"array\").and.not.empty;",
+                  "    body.data.forEach(function (u) {",
+                  "        pm.expect(u).to.not.have.property(\"password\");",
+                  "        pm.expect(u).to.not.have.property(\"token\");",
+                  "        pm.expect(u).to.not.have.property(\"is_active\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Профиль текущего пользователя",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": "ТЗ, таблица 30. Любой авторизованный пользователь. По токену возвращаются данные сотрудника без password и token."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Authenticated profile without secrets\", function () {",
+                  "    pm.expect(body.data.role).to.eql(\"doctor\");",
+                  "    pm.expect(body.data).to.not.have.property(\"password\");",
+                  "    pm.expect(body.data).to.not.have.property(\"token\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Профиль без токена",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": "ТЗ: доступ к профилю без токена запрещён (401)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Профиль администратора",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": "ТЗ: профиль подтверждённого сотрудника без конфиденциальных полей."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Admin profile without secrets\", function () {",
+                  "    pm.expect(body.data.role).to.eql(\"admin\");",
+                  "    pm.expect(body.data).to.not.have.property(\"password\");",
+                  "    pm.expect(body.data).to.not.have.property(\"token\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Пользователи (администратор)",
+      "description": "ТЗ, таблицы 12–15. Доступ только у роли admin. Здесь же подтверждается тестовая заявка, созданная в папке 1.",
+      "item": [
+        {
+          "name": "Список всех пользователей",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "ТЗ, таблица 13. Только администратор. Возвращает всех сотрудников, включая неподтверждённые заявки. Из ответа запоминаются id заявок «Тестова» (без аватарки) и «Тестов» (с аватаркой) для дальнейших запросов."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var users = pm.response.json().data;",
+                  "pm.test(\"All users are returned\", function () {",
+                  "    pm.expect(users).to.be.an(\"array\");",
+                  "});",
+                  "var pick = function (lastName) {",
+                  "    var ids = users.filter(function (u) { return u.last_name === lastName; })",
+                  "        .map(function (u) { return u.id; });",
+                  "    return ids.length ? Math.max.apply(null, ids) : null;",
+                  "};",
+                  "var applicationId = pick(\"Тестова\");",
+                  "var avatarId = pick(\"Тестов\");",
+                  "if (applicationId !== null) {",
+                  "    pm.collectionVariables.set(\"user_id\", applicationId);",
+                  "}",
+                  "if (avatarId !== null) {",
+                  "    pm.collectionVariables.set(\"user_id_avatar\", avatarId);",
+                  "}",
+                  "pm.test(\"Test applications are found\", function () {",
+                  "    pm.expect(pm.collectionVariables.get(\"user_id\")).to.not.be.empty;",
+                  "    pm.expect(pm.collectionVariables.get(\"user_id_avatar\")).to.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Публичный список не содержит неподтверждённых",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/doctors",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "doctors"
+              ]
+            },
+            "description": "ТЗ: в открытом списке отсутствуют неподтверждённые учётные записи."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var ids = pm.response.json().data.map(function (u) { return String(u.id); });",
+                  "pm.test(\"Unconfirmed applications are hidden\", function () {",
+                  "    pm.expect(ids).to.not.include(String(pm.collectionVariables.get(\"user_id\")));",
+                  "    pm.expect(ids).to.not.include(String(pm.collectionVariables.get(\"user_id_avatar\")));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вход неподтверждённой заявки",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "ТЗ, таблица 6. Заявка из папки 1 ещё не активирована администратором – 401 Unauthorized с сообщением из ТЗ.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{user_id}},\n    \"password\": \"Test123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список пользователей без токена",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/users",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "ТЗ, п. 6: попытка доступа без токена – 401 Unauthorized."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список пользователей под ролью «Врач»",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "ТЗ, таблица 2: роль doctor не имеет прав администратора – 403 Forbidden."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Подтверждение без токена",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/{{user_id}}/approve",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id}}",
+                "approve"
+              ]
+            },
+            "description": "ТЗ: управление пользователями без токена запрещено (401).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"role\": \"doctor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Подтверждение учётной записи",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/{{user_id}}/approve",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id}}",
+                "approve"
+              ]
+            },
+            "description": "ТЗ, таблица 12. application/json: role. Переводит заявку из папки 1 в is_active = 1 и назначает роль doctor.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"role\": \"pharmacist\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Account is activated and role is changed\", function () {",
+                  "    pm.expect(body.data.is_active).to.eql(1);",
+                  "    pm.expect(body.data.role).to.eql(\"pharmacist\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Вход подтверждённого сотрудника",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "ТЗ, п. 4.1: после активации профиля вход возвращает токен (200). Пароль задан при регистрации – Test123!.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{user_id}},\n    \"password\": \"Test123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Token is returned\", function () {",
+                  "    pm.expect(body.data.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"token_approved\", body.data.token);",
+                  "pm.collectionVariables.set(\"token\", body.data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование пользователя",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/{{user_id}}/update",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id}}",
+                "update"
+              ]
+            },
+            "description": "ТЗ, таблица 14. multipart/form-data. Все поля необязательны; меняются роль, статус и аватарка (старый файл удаляется сервером).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "Тест",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "Тестов",
+                  "type": "text"
+                },
+                {
+                  "key": "patronymic",
+                  "value": "Тестович",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "Test123!",
+                  "type": "text"
+                },
+                {
+                  "key": "role",
+                  "value": "doctor",
+                  "type": "text"
+                },
+                {
+                  "key": "is_active",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "avatar",
+                  "type": "file",
+                  "src": [
+                    "C:/Users/kirga/Pictures/{F1279791-539B-4EA9-9D2E-D8CCBED9D2C0}.png"
+                  ]
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"User is updated and role is changed\", function () {",
+                  "    pm.expect(body.data.role).to.eql(\"doctor\");",
+                  "    pm.expect(body.data.is_active).to.eql(1);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование пользователя – ошибка валидации",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/{{user_id}}/update",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id}}",
+                "update"
+              ]
+            },
+            "description": "ТЗ: ошибки валидации при редактировании пользователя (422).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "first_name",
+                  "value": "А",
+                  "type": "text"
+                },
+                {
+                  "key": "last_name",
+                  "value": "",
+                  "type": "text"
+                },
+                {
+                  "key": "role",
+                  "value": "invalid",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (422)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Validation error\");",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Field errors are returned\", function () {",
+                  "    pm.expect(body.error.errors).to.be.an(\"object\").and.not.empty;",
+                  "    pm.expect(body.error.errors).to.have.property(\"role\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование пользователя под ролью «Врач»",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/{{user_id}}/update",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id}}",
+                "update"
+              ]
+            },
+            "description": "ТЗ: редактирование пользователей доступно только администратору (403).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "role",
+                  "value": "admin",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удаление пользователя",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/{{user_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "ТЗ, таблица 15. Только администратор. Успешное удаление – 204 No Content, файл аватарки удаляется с диска."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторное удаление пользователя",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/{{user_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id}}"
+              ]
+            },
+            "description": "ТЗ: повторное удаление возвращает 404."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (404)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(404);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Ресурс не найден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Подтверждение несуществующего пользователя",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/999999/approve",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "999999",
+                "approve"
+              ]
+            },
+            "description": "ТЗ, таблица 3. Обращение к несуществующему id – 404 Not Found.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"role\": \"doctor\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (404)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(404);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Ресурс не найден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование несуществующего пользователя",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/999999/update",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "999999",
+                "update"
+              ]
+            },
+            "description": "ТЗ: редактирование несуществующего пользователя возвращает 404.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "role",
+                  "value": "doctor",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (404)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(404);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Ресурс не найден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Ящики хранения",
+      "description": "ТЗ, таблицы 26–29. Просмотр доступен doctor/pharmacist/admin, управление – только admin.",
+      "item": [
+        {
+          "name": "Список ящиков",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes"
+              ]
+            },
+            "description": "ТЗ, таблица 26. Доступен ролям doctor, pharmacist, admin. Возвращает id, number, name, description."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Boxes are returned\", function () {",
+                  "    pm.expect(body.data).to.be.an(\"array\");",
+                  "    if (body.data.length) {",
+                  "        pm.expect(body.data[0]).to.have.keys([\"id\", \"number\", \"name\", \"description\"]);",
+                  "    }",
+                  "});",
+                  "",
+                  "pm.test(\"Box ids are resolved by number\", function () {",
+                  "    var byNumber = {};",
+                  "    body.data.forEach(function (b) { byNumber[b.number] = b.id; });",
+                  "    pm.collectionVariables.set(\"box_id_1\", String(byNumber[1]));",
+                  "    pm.collectionVariables.set(\"box_id_3\", String(byNumber[3]));",
+                  "    pm.collectionVariables.set(\"box_id_4\", String(byNumber[4]));",
+                  "    pm.expect(byNumber[1]).to.be.a(\"number\");",
+                  "    pm.expect(byNumber[3]).to.be.a(\"number\");",
+                  "    pm.expect(byNumber[4]).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список ящиков (администратор)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes"
+              ]
+            },
+            "description": "ТЗ: список ящиков доступен авторизованным ролям, включая администратора."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Admin sees boxes\", function () {",
+                  "    pm.expect(pm.response.json().data).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список ящиков без токена",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/boxes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes"
+              ]
+            },
+            "description": "ТЗ, п. 6: без токена – 401 Unauthorized."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание ящика без токена",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes"
+              ]
+            },
+            "description": "ТЗ: управление ящиками без токена запрещено (401).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"number\": 888888,\n    \"name\": \"Ящик без токена\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание ящика",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes"
+              ]
+            },
+            "description": "ТЗ, таблица 27. Только admin. application/json: number (уникальное целое > 0), name (2–100 символов), description (необязательно). Успех – 201 Created. Номер генерируется уникальным для повторных запусков.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"number\": {{run_box_number}},\n    \"name\": \"Тестовый бокс {{run_ts}}\",\n    \"description\": \"Ящик для функционального тестирования\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var ts = Date.now();",
+                  "pm.collectionVariables.set(\"run_ts\", String(ts));",
+                  "var n = (Math.floor(ts / 1000) % 90000) + 100;",
+                  "pm.collectionVariables.set(\"run_box_number\", String(n));",
+                  "pm.collectionVariables.set(\"box_number_batched\", String(n + 1));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "if (body.data && body.data.id) {",
+                  "    pm.collectionVariables.set(\"box_id\", String(body.data.id));",
+                  "}",
+                  "pm.test(\"Box is created\", function () {",
+                  "    pm.expect(body.data.number).to.be.a(\"number\");",
+                  "    pm.expect(body.data.name).to.be.a(\"string\");",
+                  "    pm.expect(String(body.data.number)).to.eql(pm.collectionVariables.get(\"run_box_number\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание ящика с партией (для проверки блокировки удаления)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes"
+              ]
+            },
+            "description": "ТЗ: ящик, в котором числятся партии, удалить нельзя (422). Ящик создаётся заранее.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"number\": {{box_number_batched}},\n    \"name\": \"Ящик с партией {{run_ts}}\",\n    \"description\": \"Используется для проверки запрета удаления\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "if (body.data && body.data.id) {",
+                  "    pm.collectionVariables.set(\"box_id_batched\", String(body.data.id));",
+                  "}",
+                  "pm.test(\"Batched box is created\", function () {",
+                  "    pm.expect(body.data.id).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование ящика",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes/{{box_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "{{box_id}}"
+              ]
+            },
+            "description": "ТЗ, таблица 28. Только admin. application/json: name (все поля необязательны). Успех – 200 OK.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Тестовый бокс (изменён)\",\n    \"description\": \"Обновлённое описание расположения\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Box is updated\", function () {",
+                  "    pm.expect(body.data.name).to.eql(\"Тестовый бокс (изменён)\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование ящика под ролью «Врач»",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes/{{box_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "{{box_id}}"
+              ]
+            },
+            "description": "ТЗ: редактирование ящиков доступно только администратору (403).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Запрещённое редактирование\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование несуществующего ящика",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes/999999",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "999999"
+              ]
+            },
+            "description": "ТЗ: редактирование несуществующего ящика возвращает 404.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Несуществующий ящик\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (404)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(404);",
+                  "    pm.expect(body.error.message).to.eql(\"Ресурс не найден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание ящика под ролью «Врач»",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes"
+              ]
+            },
+            "description": "ТЗ, таблица 2: управление ящиками доступно только администратору – 403 Forbidden.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"number\": 777777,\n    \"name\": \"Запрещённый бокс\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удаление ящика без токена",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/boxes/{{box_id_batched}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "{{box_id_batched}}"
+              ]
+            },
+            "description": "ТЗ: удаление ящика без токена запрещено (401)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удаление пустого ящика",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes/{{box_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "{{box_id}}"
+              ]
+            },
+            "description": "ТЗ, таблица 29. Только admin. В ящике нет ненулевых партий – 204 No Content."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Категории медикаментов",
+      "description": "ТЗ, таблицы 16–19. Просмотр – doctor/pharmacist, управление – pharmacist.",
+      "item": [
+        {
+          "name": "Список категорий",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "ТЗ, таблица 16. Доступен ролям doctor и pharmacist. Возвращает id и name."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Categories are returned\", function () {",
+                  "    pm.expect(pm.response.json().data).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список категорий без токена",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/categories",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "ТЗ: справочник категорий без токена недоступен (401)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список категорий под ролью «Администратор»",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "ТЗ: справочник категорий доступен врачу и провизору; администратор получает 403."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание категории",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "ТЗ, таблица 17. Только pharmacist. application/json: name (уникальная строка 2–100 символов). Успех – 201 Created. Имя уникализируется для повторных запусков.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Тестовая категория {{run_ts}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"run_ts\", String(Date.now()));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "if (body.data && body.data.id) {",
+                  "    pm.collectionVariables.set(\"category_id\", body.data.id);",
+                  "}",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Category is created\", function () {",
+                  "    pm.expect(body.data.name).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование категории",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories/{{category_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{category_id}}"
+              ]
+            },
+            "description": "ТЗ, таблица 18. Только pharmacist. application/json: name. Успех – 200 OK.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Категория {{category_id}} (изменена)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Category is updated\", function () {",
+                  "    pm.expect(body.data.name).to.contain(\"изменена\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование несуществующей категории",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories/999999",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "999999"
+              ]
+            },
+            "description": "ТЗ: редактирование несуществующей категории возвращает 404.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Несуществующая категория\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (404)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(404);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Ресурс не найден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование категории под ролью «Врач»",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories/{{category_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{category_id}}"
+              ]
+            },
+            "description": "ТЗ: редактирование категорий доступно только провизору (403).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Запрещённое редактирование\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание категории под ролью «Врач»",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "ТЗ, таблица 2: создание категорий доступно только провизору – 403 Forbidden.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Запрещённая категория\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание категории без названия – ошибка",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories"
+              ]
+            },
+            "description": "ТЗ: обязательное поле name проверяется (422).",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (422)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Validation error\");",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Name error is reported\", function () {",
+                  "    pm.expect(body.error.errors).to.have.property(\"name\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удаление категории под ролью «Врач»",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories/{{category_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{category_id}}"
+              ]
+            },
+            "description": "ТЗ: удаление категорий доступно только провизору (403)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Карточки медикаментов",
+      "description": "ТЗ, таблицы 8, 20–22. Создание/изменение/удаление – pharmacist, просмотр – doctor/pharmacist. Фото загружается как multipart/form-data.",
+      "item": [
+        {
+          "name": "Создание карточки медикамента",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines"
+              ]
+            },
+            "description": "ТЗ, таблица 8. Только pharmacist, multipart/form-data: category_id, name, description, min_quantity, photo (обязательно). Успех – 201 Created.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category_id",
+                  "value": "{{category_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Тестовый препарат {{run_ts}}",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Препарат для функционального тестирования",
+                  "type": "text"
+                },
+                {
+                  "key": "min_quantity",
+                  "value": "10",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": [
+                    "C:/Users/kirga/Pictures/{F1279791-539B-4EA9-9D2E-D8CCBED9D2C0}.png"
+                  ]
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"run_ts\", String(Date.now()));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "if (body.data && body.data.id) {",
+                  "    pm.collectionVariables.set(\"medicine_id\", String(body.data.id));",
+                  "}",
+                  "if (body.data && body.data.photo) {",
+                  "    pm.collectionVariables.set(\"medicine_photo\", body.data.photo);",
+                  "}",
+                  "pm.test(\"Medicine card is created with photo\", function () {",
+                  "    pm.expect(body.data.photo).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список медикаментов с фильтром по категории",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines?category_id={{category_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines"
+              ],
+              "query": [
+                {
+                  "key": "category_id",
+                  "value": "{{category_id}}"
+                }
+              ]
+            },
+            "description": "ТЗ, таблица 20. Доступен doctor/pharmacist. Необязательный GET-параметр category_id. Возвращает суммарный остаток и флаг дефицита."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Medicines list with stock info\", function () {",
+                  "    pm.expect(body.data).to.be.an(\"array\");",
+                  "    if (body.data.length) {",
+                  "        pm.expect(body.data[0]).to.have.property(\"total_quantity\");",
+                  "        pm.expect(body.data[0]).to.have.property(\"is_low_stock\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список медикаментов с поиском по названию",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines?search=Тестовый",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Тестовый"
+                }
+              ]
+            },
+            "description": "ТЗ, таблица 20. Необязательный GET-параметр search – поиск по названию препарата."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Search returns an array\", function () {",
+                  "    pm.expect(pm.response.json().data).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список медикаментов без токена",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/medicines",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines"
+              ]
+            },
+            "description": "ТЗ: список медикаментов без токена недоступен (401)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Карточка медикамента с партиями",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines/{{medicine_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines",
+                "{{medicine_id}}"
+              ]
+            },
+            "description": "ТЗ, таблица 21. Доступен doctor/pharmacist. Возвращает полную карточку и детализацию по всем партиям (id, box_id, quantity, expiration_date)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Full card with batches\", function () {",
+                  "    pm.expect(body.data.batches).to.be.an(\"array\");",
+                  "    pm.expect(body.data).to.have.property(\"min_quantity\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Карточка медикамента под ролью «Администратор»",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines/{{medicine_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines",
+                "{{medicine_id}}"
+              ]
+            },
+            "description": "ТЗ: карточка доступна врачу и провизору; администратор получает 403."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование карточки медикамента",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines/{{medicine_id}}/update",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines",
+                "{{medicine_id}}",
+                "update"
+              ]
+            },
+            "description": "ТЗ, таблица 22. Только pharmacist, multipart/form-data (все поля необязательны). Меняется минимальный порог остатка. Успех – 200 OK.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "min_quantity",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "description",
+                  "value": "Обновлённое описание препарата",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Medicine is updated\", function () {",
+                  "    pm.expect(body.data.min_quantity).to.eql(15);",
+                  "});",
+                  "pm.test(\"Photo is preserved without replacement\", function () {",
+                  "    pm.expect(body.data.photo).to.eql(pm.collectionVariables.get(\"medicine_photo\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование карточки с заменой фотографии",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines/{{medicine_id}}/update",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines",
+                "{{medicine_id}}",
+                "update"
+              ]
+            },
+            "description": "ТЗ: редактирование карточки с заменой изображения (200) и удаление старого файла.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "min_quantity",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": [
+                    "C:/Users/kirga/Pictures/{D3380633-16F5-4375-A943-C294CA58364C}.png"
+                  ]
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "var oldPhoto = pm.collectionVariables.get(\"medicine_photo\");",
+                  "pm.test(\"Photo is replaced\", function () {",
+                  "    pm.expect(body.data.photo).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(body.data.photo).to.not.eql(oldPhoto);",
+                  "});",
+                  "pm.collectionVariables.set(\"medicine_photo_old\", oldPhoto);",
+                  "pm.collectionVariables.set(\"medicine_photo\", body.data.photo);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Старое фото удалено после замены",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/assets/upload/{{medicine_photo_old}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "assets",
+                "upload",
+                "{{medicine_photo_old}}"
+              ]
+            },
+            "description": "ТЗ: при замене изображения старый файл физически удаляется с сервера (404)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание медикамента без фото – ошибка валидации",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines"
+              ]
+            },
+            "description": "ТЗ, таблица 8: поле photo обязательно – 422 Unprocessable Entity с ошибкой по полю photo.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category_id",
+                  "value": "{{category_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Препарат без фотографии",
+                  "type": "text"
+                },
+                {
+                  "key": "min_quantity",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (422)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Validation error\");",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Photo error is reported\", function () {",
+                  "    pm.expect(body.error.errors).to.have.property(\"photo\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание медикамента с неверным форматом фото",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines"
+              ]
+            },
+            "description": "ТЗ: неподдерживаемый формат или превышение размера файла возвращает 422.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category_id",
+                  "value": "{{category_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Препарат с неверным фото",
+                  "type": "text"
+                },
+                {
+                  "key": "min_quantity",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": [
+                    "C:/Users/kirga/AppData/Local/Temp/opencode/avatar.txt"
+                  ]
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (422)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Validation error\");",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Photo format error is reported\", function () {",
+                  "    pm.expect(body.error.errors).to.have.property(\"photo\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание медикамента под ролью «Врач»",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines"
+              ]
+            },
+            "description": "ТЗ, таблица 2: создание карточек доступно только провизору – 403 Forbidden.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category_id",
+                  "value": "{{category_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Запрещённый препарат",
+                  "type": "text"
+                },
+                {
+                  "key": "min_quantity",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Создание медикамента без токена",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/medicines",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines"
+              ]
+            },
+            "description": "ТЗ: создание карточки без токена запрещено (401).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "category_id",
+                  "value": "{{category_id}}",
+                  "type": "text"
+                },
+                {
+                  "key": "name",
+                  "value": "Препарат без токена",
+                  "type": "text"
+                },
+                {
+                  "key": "min_quantity",
+                  "value": "1",
+                  "type": "text"
+                },
+                {
+                  "key": "photo",
+                  "type": "file",
+                  "src": [
+                    "C:/Users/kirga/Pictures/{F1279791-539B-4EA9-9D2E-D8CCBED9D2C0}.png"
+                  ]
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Редактирование медикамента под ролью «Врач»",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines/{{medicine_id}}/update",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines",
+                "{{medicine_id}}",
+                "update"
+              ]
+            },
+            "description": "ТЗ: редактирование карточки доступно только провизору (403).",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "min_quantity",
+                  "value": "5",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удаление медикамента под ролью «Врач»",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines/{{medicine_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines",
+                "{{medicine_id}}"
+              ]
+            },
+            "description": "ТЗ: удаление карточки доступно только провизору (403)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удаление категории с препаратами",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories/{{category_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{category_id}}"
+              ]
+            },
+            "description": "ТЗ, таблица 19: удаление запрещено, если к категории привязаны карточки медикаментов – 422 с ошибкой по полю category."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Category deletion is blocked\", function () {",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.errors.category[0]).to.contain(\"Невозможно удалить категорию\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Карточка медикамента без токена",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/medicines/{{medicine_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines",
+                "{{medicine_id}}"
+              ]
+            },
+            "description": "ТЗ, п. 6: без токена – 401 Unauthorized."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Партии, FEFO и журнал операций",
+      "description": "ТЗ, таблицы 9–10, 23–25. Приёмка и списание – pharmacist, выдача – doctor. Проверяется порядок FEFO, возврат ящиков и флаг дефицита.",
+      "item": [
+        {
+          "name": "Список партий",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ]
+            },
+            "description": "ТЗ, таблица 23. Только pharmacist. Возвращает партии с medicine_name, box_id, quantity, expiration_date, is_expired."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Batches are returned with stock fields\", function () {",
+                  "    pm.expect(body.data).to.be.an(\"array\");",
+                  "    if (body.data.length) {",
+                  "        pm.expect(body.data[0]).to.have.property(\"medicine_id\");",
+                  "        pm.expect(body.data[0]).to.have.property(\"box_id\");",
+                  "        pm.expect(body.data[0]).to.have.property(\"expiration_date\");",
+                  "        pm.expect(body.data[0]).to.have.property(\"is_expired\");",
+                  "    }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список партий без токена",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/batches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ]
+            },
+            "description": "ТЗ: журнал партий без токена недоступен (401)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список партий под ролью «Врач»",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ]
+            },
+            "description": "ТЗ: партионный учёт доступен только провизору (403)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Список просроченных партий",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches?status=expired",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "expired"
+                }
+              ]
+            },
+            "description": "ТЗ, таблица 23. Необязательный параметр status=expired отбирает только партии с истёкшим сроком годности."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Only expired batches\", function () {",
+                  "    pm.expect(body.data).to.be.an(\"array\");",
+                  "    pm.expect(body.data.every(function (b) { return b.is_expired === true; })).to.be.true;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Приёмка партии с ранним сроком (FEFO)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ]
+            },
+            "description": "ТЗ, таблица 9. Только pharmacist. application/json: medicine_id, box_id, quantity, expiration_date (больше текущей даты). Успех – 201 Created. Партия с более ранним сроком должна списываться первой.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"box_id\": {{box_id_1}},\n    \"quantity\": 5,\n    \"expiration_date\": \"2030-08-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "if (body.data && body.data.id) {",
+                  "    pm.collectionVariables.set(\"batch_id\", String(body.data.id));",
+                  "}",
+                  "pm.test(\"Batch is placed into the first box\", function () {",
+                  "    pm.expect(String(body.data.box_id)).to.eql(pm.collectionVariables.get(\"box_id_1\"));",
+                  "    pm.expect(body.data.quantity).to.eql(5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Приёмка партии с поздним сроком",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ]
+            },
+            "description": "ТЗ, таблица 9. Вторая партия того же препарата в другом ящике с более поздним сроком годности – для проверки порядка FEFO.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"box_id\": {{box_id_3}},\n    \"quantity\": 20,\n    \"expiration_date\": \"2030-12-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "if (body.data && body.data.id) {",
+                  "    pm.collectionVariables.set(\"batch_id_late\", String(body.data.id));",
+                  "}",
+                  "pm.test(\"Batch is placed into the third box\", function () {",
+                  "    pm.expect(String(body.data.box_id)).to.eql(pm.collectionVariables.get(\"box_id_3\"));",
+                  "    pm.expect(body.data.quantity).to.eql(20);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Выдача медикамента по FEFO",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/operations/take",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "operations",
+                "take"
+              ]
+            },
+            "description": "ТЗ, таблица 10. Только doctor. application/json: medicine_id, quantity. Списание начинается с партии с наименьшим сроком годности; возвращаются operation_id, taken_quantity, boxes_to_open, remaining_total, low_stock_warning, created_at.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"quantity\": 20\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "if (body.data && body.data.operation_id) {",
+                  "    pm.collectionVariables.set(\"operation_id\", String(body.data.operation_id));",
+                  "}",
+                  "var d = body.data;",
+                  "pm.test(\"FEFO: earliest batch is used first\", function () {",
+                  "    var box1 = d.boxes_to_open.filter(function (x) { return String(x.box_id) === String(pm.collectionVariables.get(\"box_id_1\")); })[0];",
+                  "    var box3 = d.boxes_to_open.filter(function (x) { return String(x.box_id) === String(pm.collectionVariables.get(\"box_id_3\")); })[0];",
+                  "    pm.expect(box1.take_from_box).to.eql(5);",
+                  "    pm.expect(box3.take_from_box).to.eql(15);",
+                  "    pm.expect(box1.box_number).to.eql(1);",
+                  "    pm.expect(box3.box_number).to.eql(3);",
+                  "});",
+                  "pm.test(\"Boxes to open and low stock flag\", function () {",
+                  "    pm.expect(d.boxes_to_open).to.have.lengthOf(2);",
+                  "    pm.expect(d.taken_quantity).to.eql(20);",
+                  "    pm.expect(d.low_stock_warning).to.eql(true);",
+                  "});",
+                  "pm.test(\"Operation timestamp is returned\", function () {",
+                  "    pm.expect(d.created_at).to.match(/^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}$/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Выдача – недостаточно годного остатка",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/operations/take",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "operations",
+                "take"
+              ]
+            },
+            "description": "ТЗ, таблица 10: запрос количества больше годного остатка – 422 с ошибкой по полю quantity.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"quantity\": 1000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Insufficient stock error\", function () {",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.errors.quantity[0]).to.eql(\"Недостаточно годного препарата на складе\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Выдача под ролью «Провизор»",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/operations/take",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "operations",
+                "take"
+              ]
+            },
+            "description": "ТЗ, таблица 2: выдача доступна только врачу – 403 Forbidden.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Выдача без токена",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/operations/take",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "operations",
+                "take"
+              ]
+            },
+            "description": "ТЗ: выдача препарата без токена запрещена (401).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"quantity\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Приёмка партии с истёкшим сроком – ошибка",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ]
+            },
+            "description": "ТЗ, таблица 9: expiration_date должна быть больше текущей даты – 422 с ошибкой по полю expiration_date.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"box_id\": 1,\n    \"quantity\": 3,\n    \"expiration_date\": \"2020-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Expiration date error\", function () {",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.errors).to.have.property(\"expiration_date\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Приёмка партии с несуществующим ящиком",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ]
+            },
+            "description": "ТЗ: проверка существования ящика (422).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"box_id\": 999999,\n    \"quantity\": 3,\n    \"expiration_date\": \"2030-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (422)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Validation error\");",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Box error is reported\", function () {",
+                  "    pm.expect(body.error.errors).to.have.property(\"box_id\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Приёмка партии с нулевым количеством",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ]
+            },
+            "description": "ТЗ: количество должно быть положительным (422).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"box_id\": {{box_id_1}},\n    \"quantity\": 0,\n    \"expiration_date\": \"2030-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (422)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Validation error\");",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Quantity error is reported\", function () {",
+                  "    pm.expect(body.error.errors).to.have.property(\"quantity\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Приёмка партии под ролью «Врач»",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ]
+            },
+            "description": "ТЗ: приёмка партий доступна только провизору (403).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"box_id\": {{box_id_1}},\n    \"quantity\": 1,\n    \"expiration_date\": \"2030-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Приёмка партии для списания",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches"
+              ]
+            },
+            "description": "ТЗ, таблица 9. Партия с близким сроком годности для сценария списания. Дата рассчитывается от текущей.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"medicine_id\": {{medicine_id}},\n    \"box_id\": {{box_id_batched}},\n    \"quantity\": 4,\n    \"expiration_date\": \"{{expiry_near}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var d = new Date();",
+                  "d.setDate(d.getDate() + 30);",
+                  "pm.collectionVariables.set(\"expiry_near\", d.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "if (body.data && body.data.id) {",
+                  "    pm.collectionVariables.set(\"batch_id_writeoff\", String(body.data.id));",
+                  "}",
+                  "pm.test(\"Batch is placed into the batched box\", function () {",
+                  "    pm.expect(String(body.data.box_id)).to.eql(pm.collectionVariables.get(\"box_id_batched\"));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удаление ящика с партиями заблокировано",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes/{{box_id_batched}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "{{box_id_batched}}"
+              ]
+            },
+            "description": "ТЗ: запрет удаления ящика, в котором числятся партии медикаментов (422)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Box deletion is blocked\", function () {",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.errors.box[0]).to.contain(\"Невозможно удалить ящик\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Списание партии",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches/{{batch_id_writeoff}}/write-off",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches",
+                "{{batch_id_writeoff}}",
+                "write-off"
+              ]
+            },
+            "description": "ТЗ, таблица 24. Только pharmacist. application/json: reason (необязательно). Обнуляет остаток и создаёт запись write_off в журнале. Успех – 200 OK.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"reason\": \"Истечение срока годности\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Batch is written off\", function () {",
+                  "    pm.expect(body.data.written_off_quantity).to.eql(4);",
+                  "    pm.expect(body.data.operation_id).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"Write-off timestamp is returned\", function () {",
+                  "    pm.expect(body.data.created_at).to.match(/^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}$/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Списание несуществующей партии",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches/999999/write-off",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches",
+                "999999",
+                "write-off"
+              ]
+            },
+            "description": "ТЗ: списание несуществующей партии возвращает 404.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"reason\": \"Несуществующая партия\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (404)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(404);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Ресурс не найден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Списание под ролью «Врач»",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches/{{batch_id_writeoff}}/write-off",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches",
+                "{{batch_id_writeoff}}",
+                "write-off"
+              ]
+            },
+            "description": "ТЗ: списание доступно только провизору (403).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"reason\": \"Запрещённое списание\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторное списание партии",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/batches/{{batch_id_writeoff}}/write-off",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "batches",
+                "{{batch_id_writeoff}}",
+                "write-off"
+              ]
+            },
+            "description": "ТЗ, таблица 24: партия уже списана (остаток 0) – 422 с ошибкой по полю batch.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"reason\": \"Повторное списание\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 422\", function () {",
+                  "    pm.response.to.have.status(422);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Repeated write-off is blocked\", function () {",
+                  "    pm.expect(body.error.code).to.eql(422);",
+                  "    pm.expect(body.error.errors.batch[0]).to.contain(\"Партия уже списана\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удаление ящика после списания партий",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/boxes/{{box_id_batched}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "boxes",
+                "{{box_id_batched}}"
+              ]
+            },
+            "description": "ТЗ, таблица 29: удаление запрещено, если в ящике числятся ненулевые партии, – 422 с ошибкой по полю box. В ящике 3 после выдачи осталась партия с поздним сроком годности."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Журнал операций (врач)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_doctor}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/operations",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "operations"
+              ]
+            },
+            "description": "ТЗ, таблица 25. Для роли doctor возвращается только история собственных операций взятия."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Doctor sees own operations only\", function () {",
+                  "    pm.expect(body.data).to.be.an(\"array\");",
+                  "    var doctorId = String(pm.collectionVariables.get(\"doctor_id\"));",
+                  "    pm.expect(body.data.every(function (o) {",
+                  "        return String(o.user_id) === doctorId;",
+                  "    })).to.be.true;",
+                  "});",
+                  "pm.test(\"Take operation is present in the journal\", function () {",
+                  "    var id = String(pm.collectionVariables.get(\"operation_id\"));",
+                  "    pm.expect(body.data.some(function (o) { return String(o.id) === id; })).to.be.true;",
+                  "});",
+                  "pm.test(\"Operation timestamps are fixed\", function () {",
+                  "    pm.expect(body.data.length).to.be.above(0);",
+                  "    body.data.forEach(function (o) {",
+                  "        pm.expect(o.created_at).to.match(/^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}$/);",
+                  "        pm.expect(isNaN(Date.parse(o.created_at.replace(\" \", \"T\")))).to.be.false;",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Журнал операций без токена",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/api/operations",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "operations"
+              ]
+            },
+            "description": "ТЗ: журнал операций без токена недоступен (401)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Неверный пароль или профиль не подтвержден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Журнал операций под ролью «Администратор»",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/operations",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "operations"
+              ]
+            },
+            "description": "ТЗ: журнал операций доступен врачу и провизору; администратор получает 403."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (403)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(403);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Недостаточно прав для доступа\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Журнал операций (провизор)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/operations",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "operations"
+              ]
+            },
+            "description": "ТЗ, таблица 25. Для роли pharmacist возвращается сквозной журнал всех действий: income, take, write_off."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Pharmacist sees the full journal\", function () {",
+                  "    pm.expect(body.data).to.be.an(\"array\").and.not.empty;",
+                  "});",
+                  "pm.test(\"Journal contains income, take and write_off\", function () {",
+                  "    var types = body.data.map(function (o) { return o.type; });",
+                  "    pm.expect(types).to.include(\"income\");",
+                  "    pm.expect(types).to.include(\"take\");",
+                  "    pm.expect(types).to.include(\"write_off\");",
+                  "});",
+                  "pm.test(\"Timestamps are present for all entries\", function () {",
+                  "    body.data.forEach(function (o) {",
+                  "        pm.expect(o.created_at).to.match(/^\\d{4}-\\d{2}-\\d{2}[ T]\\d{2}:\\d{2}:\\d{2}$/);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Очистка тестовых данных",
+      "description": "Удаление созданных медикамента и категории. Партии удаляются вместе с карточкой медикамента (ТЗ, п. 3: при удалении карточки удаляется связанный файл изображения).",
+      "item": [
+        {
+          "name": "Удаление карточки медикамента",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines/{{medicine_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines",
+                "{{medicine_id}}"
+              ]
+            },
+            "description": "ТЗ, таблица 11. Только pharmacist. Успех – 204 No Content; файл фотографии удаляется с сервера, связанные партии удаляются."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторное удаление медикамента",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/medicines/{{medicine_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "medicines",
+                "{{medicine_id}}"
+              ]
+            },
+            "description": "ТЗ, таблица 3: карточка уже удалена – 404 Not Found."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (404)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(404);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Ресурс не найден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Фотография удалена с сервера",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base}}/assets/upload/{{medicine_photo}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "assets",
+                "upload",
+                "{{medicine_photo}}"
+              ]
+            },
+            "description": "ТЗ: при удалении карточки файл изображения физически удаляется (404)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удаление категории",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories/{{category_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{category_id}}"
+              ]
+            },
+            "description": "ТЗ, таблица 19. После удаления медикамента категория пуста – 204 No Content."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторное удаление категории",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_pharmacist}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/categories/{{category_id}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "categories",
+                "{{category_id}}"
+              ]
+            },
+            "description": "ТЗ: повторное удаление категории возвращает 404."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (404)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(404);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Ресурс не найден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Удаление второй тестовой заявки (с аватаркой)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/{{user_id_avatar}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id_avatar}}"
+              ]
+            },
+            "description": "Удаление второй заявки, созданной при проверке регистрации с аватаркой (ТЗ, таблица 15). Успех – 204 No Content, файл аватарки удаляется."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторное удаление тестовой заявки",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/users/{{user_id_avatar}}",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{user_id_avatar}}"
+              ]
+            },
+            "description": "ТЗ: повторное удаление пользователя возвращает 404."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "",
+                  "pm.test(\"Unified error format (404)\", function () {",
+                  "    var body = pm.response.json();",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(404);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "    pm.expect(body.error.message).to.eql(\"Ресурс не найден\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base",
+      "value": "https://k-ababkova.xn--80ahdri7a.site",
+      "type": "string"
+    },
+    {
+      "key": "admin_id",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "admin_password",
+      "value": "Test111!",
+      "type": "string"
+    },
+    {
+      "key": "pharmacist_id",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "pharmacist_password",
+      "value": "Test222!",
+      "type": "string"
+    },
+    {
+      "key": "doctor_id",
+      "value": "4",
+      "type": "string"
+    },
+    {
+      "key": "doctor_password",
+      "value": "Test444!",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_admin",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_pharmacist",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_doctor",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_approved",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "run_ts",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "run_box_number",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "category_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "medicine_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "box_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "batch_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "batch_id_late",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "batch_id_writeoff",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "operation_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id_avatar",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "expiry_near",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "run_started_at",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "medicine_photo",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "medicine_photo_old",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "box_id_1",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "box_id_3",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "box_id_4",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "box_id_batched",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "box_number_batched",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "batch_id_batched",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
