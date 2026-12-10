@@ -53,7 +53,7 @@
                   "key": "avatar",
                   "type": "file",
                   "src": [
-                    "C:/Users/kirga/Pictures/{F1279791-539B-4EA9-9D2E-D8CCBED9D2C0}.png"
+                    "postman/test-data/avatar.png"
                   ]
                 }
               ]
@@ -253,7 +253,7 @@
                   "key": "avatar",
                   "type": "file",
                   "src": [
-                    "C:/Users/kirga/AppData/Local/Temp/opencode/avatar.txt"
+                    "postman/test-data/invalid.txt"
                   ]
                 }
               ]
@@ -1187,7 +1187,7 @@
                   "key": "avatar",
                   "type": "file",
                   "src": [
-                    "C:/Users/kirga/Pictures/{F1279791-539B-4EA9-9D2E-D8CCBED9D2C0}.png"
+                    "postman/test-data/avatar.png"
                   ]
                 }
               ]
@@ -2779,7 +2779,7 @@
                   "key": "photo",
                   "type": "file",
                   "src": [
-                    "C:/Users/kirga/Pictures/{F1279791-539B-4EA9-9D2E-D8CCBED9D2C0}.png"
+                    "postman/test-data/avatar.png"
                   ]
                 }
               ]
@@ -3146,7 +3146,7 @@
                   "key": "photo",
                   "type": "file",
                   "src": [
-                    "C:/Users/kirga/Pictures/{D3380633-16F5-4375-A943-C294CA58364C}.png"
+                    "postman/test-data/photo.png"
                   ]
                 }
               ]
@@ -3322,7 +3322,7 @@
                   "key": "photo",
                   "type": "file",
                   "src": [
-                    "C:/Users/kirga/AppData/Local/Temp/opencode/avatar.txt"
+                    "postman/test-data/invalid.txt"
                   ]
                 }
               ]
@@ -3459,7 +3459,7 @@
                   "key": "photo",
                   "type": "file",
                   "src": [
-                    "C:/Users/kirga/Pictures/{F1279791-539B-4EA9-9D2E-D8CCBED9D2C0}.png"
+                    "postman/test-data/avatar.png"
                   ]
                 }
               ]
