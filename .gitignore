@@ -3,6 +3,7 @@
 
 # local database credentials (see config/db.local.php.example)
 config/db.local.php
+config/db.php
 
 # postman local metadata
 .postman/
