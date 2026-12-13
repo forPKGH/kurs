@@ -717,6 +717,144 @@
               }
             }
           ]
+        },
+        {
+          "name": "Выход из системы",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/logout",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "logout"
+              ]
+            },
+            "description": "POST /api/logout аннулирует текущий токен администратора и возвращает 204. Токен, использованный в запросе, после этого недействителен."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 204\", function () {",
+                  "    pm.response.to.have.status(204);",
+                  "});",
+                  "",
+                  "pm.test(\"Response body is empty\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Профиль после выхода",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/me",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "me"
+              ]
+            },
+            "description": "После выхода токен администратора недействителен: GET /api/me возвращает 401."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 401\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Unified error format (401)\", function () {",
+                  "    pm.expect(body).to.have.property(\"error\");",
+                  "    pm.expect(body.error.code).to.eql(401);",
+                  "    pm.expect(body.error.message).to.be.a(\"string\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Повторный вход администратора",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base}}/api/login",
+              "host": [
+                "{{base}}"
+              ],
+              "path": [
+                "api",
+                "login"
+              ]
+            },
+            "description": "После выхода выполняется повторный вход администратора (id=1). Токен восстанавливается, и последующие запросы папок 2-7 снова проходят авторизацию.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"user_id\": {{admin_id}},\n    \"password\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var body = pm.response.json();",
+                  "pm.test(\"Token is returned\", function () {",
+                  "    pm.expect(body.data.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"token_admin\", body.data.token);",
+                  "pm.collectionVariables.set(\"token\", body.data.token);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -1306,91 +1444,6 @@
                   "});",
                   "pm.collectionVariables.set(\"token_approved\", body.data.token);",
                   "pm.collectionVariables.set(\"token\", body.data.token);"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Выход из системы",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token_approved}}"
-              }
-            ],
-            "url": {
-              "raw": "{{base}}/api/logout",
-              "host": [
-                "{{base}}"
-              ],
-              "path": [
-                "api",
-                "logout"
-              ]
-            },
-            "description": "POST /api/logout аннулирует текущий токен и возвращает 204."
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 204\", function () {",
-                  "    pm.response.to.have.status(204);",
-                  "});",
-                  "",
-                  "pm.test(\"Response body is empty\", function () {",
-                  "    pm.expect(pm.response.text()).to.eql(\"\");",
-                  "});"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "Профиль после выхода",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{token_approved}}"
-              }
-            ],
-            "url": {
-              "raw": "{{base}}/api/me",
-              "host": [
-                "{{base}}"
-              ],
-              "path": [
-                "api",
-                "me"
-              ]
-            },
-            "description": "После выхода переданный токен недействителен: GET /api/me возвращает 401."
-          },
-          "response": [],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Status code is 401\", function () {",
-                  "    pm.response.to.have.status(401);",
-                  "});",
-                  "",
-                  "var body = pm.response.json();",
-                  "pm.test(\"Unified error format (401)\", function () {",
-                  "    pm.expect(body).to.have.property(\"error\");",
-                  "    pm.expect(body.error.code).to.eql(401);",
-                  "    pm.expect(body.error.message).to.be.a(\"string\");",
-                  "});"
                 ]
               }
             }
