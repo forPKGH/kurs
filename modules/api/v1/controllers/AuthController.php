@@ -38,7 +38,7 @@ class AuthController extends ApiController
     $form->load(Yii::$app->request->post(), '');
 
     if ($user = $form->login()) {
-      return $this->success(['token' => $user->token]);
+      return $this->success(['token' => $user->plainToken]);
     }
 
     return $this->validationError($form->errors);

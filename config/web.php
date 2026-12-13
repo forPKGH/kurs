@@ -8,24 +8,15 @@ $config = [
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
     'language' => 'ru-RU',
-    'container' => [
-        'singletons' => [
-            \yii\mail\MailerInterface::class => [
-                'class' => \yii\symfonymailer\Mailer::class,
-                // send all mails to a file by default.
-                'useFileTransport' => true,
-                'viewPath' => '@app/mail',
-            ],
-        ],
-    ],
     'aliases' => [
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',
     ],
     'components' => [
         'request' => [
-            // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-            'cookieValidationKey' => 'aesh47hei,waw45,679%w%Ku$',
+            // Ключ валидации cookie. Задаётся переменной окружения COOKIE_VALIDATION_KEY.
+            // Значение по умолчанию предназначено только для локальной разработки.
+            'cookieValidationKey' => getenv('COOKIE_VALIDATION_KEY') ?: 'dev-only-cookie-validation-key',
             'parsers' => [
                 'application/json' => 'yii\web\JsonParser',
             ],
@@ -70,7 +61,6 @@ $config = [
                 }
             }
         ],
-        'mailer' => \yii\mail\MailerInterface::class,
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [

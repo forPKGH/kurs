@@ -5,11 +5,11 @@
 
 - Production: <https://k-ababkova.xn--80ahdri7a.site>
 - Репозиторий: <https://github.com/forPKGH/kurs.git>
-- Техническое задание: [`docs/Техническое задание.docx`](docs/Техническое%20задание.docx)
+- Техническое задание: [`docs/ТЗ.docx`](docs/ТЗ.docx)
 - Пояснительная записка: [`docs/Пояснительная записка.docx`](docs/Пояснительная%20записка.docx)
 - Руководство администратора: [`docs/Руководство администратора.docx`](docs/Руководство%20администратора.docx)
-- Postman-коллекция: [`kurs-collection.postman_collection.json`](kurs-collection.postman_collection.json)
-- Дамп базы данных: [`ababkova_k.sql`](ababkova_k.sql)
+- Postman-коллекция: [`docs/kurs-collection.postman_collection.json`](docs/kurs-collection.postman_collection.json)
+- Дамп базы данных: [`docs/ababkova_k.sql`](docs/ababkova_k.sql)
 
 ## Стек
 
@@ -41,7 +41,7 @@
 2. Создать базу данных и импортировать дамп:
 
    ```bash
-   mysql -u <user> -p <database> < ababkova_k.sql
+   mysql -u <user> -p <database> < docs/ababkova_k.sql
    ```
 
 3. Настроить подключение к БД. Скопировать пример и указать параметры:
@@ -50,14 +50,24 @@
    cp config/db.local.php.example config/db.local.php
    ```
 
-   Файл `config/db.local.php` исключён из Git. Если его нет, используются
-   переменные окружения `DB_DSN`, `DB_USERNAME`, `DB_PASSWORD`.
+   Файл `config/db.local.php` исключён из Git и имеет приоритет над переменными
+   окружения. Если его нет, используются переменные окружения `DB_DSN`,
+   `DB_USERNAME` и `DB_PASSWORD`.
 
-4. Направить Document Root на каталог `web`.
+4. Задать ключ валидации cookie (для stateless API не используется, но требуется Yii):
 
-5. Проверить права на запись в `assets/upload/` (загрузка аватарок и фотографий).
+   ```bash
+   export COOKIE_VALIDATION_KEY="$(php -r 'echo bin2hex(random_bytes(32));')"
+   ```
 
-6. Применить миграции (для чистой БД):
+   Если переменная не задана, применяется значение
+   `dev-only-cookie-validation-key`, предназначенное только для локального запуска.
+
+5. Направить Document Root на каталог `web`.
+
+6. Проверить права на запись в `web/assets/upload/` (загрузка аватарок и фотографий).
+
+7. Применить миграции (для чистой БД):
 
    ```bash
    php yii migrate
@@ -143,7 +153,7 @@ CORS: `Access-Control-Allow-Origin: *`, preflight `OPTIONS /api/*` возвра�
 Запуск через Newman:
 
 ```bash
-npx newman run kurs-collection.postman_collection.json \
+npx newman run docs/kurs-collection.postman_collection.json \
   --env-var base=https://k-ababkova.xn--80ahdri7a.site
 ```
 
@@ -162,7 +172,7 @@ npx newman run kurs-collection.postman_collection.json \
 
 Комплект документов по ТЗ:
 
-- техническое задание (ГОСТ 34.602–2020) — [`docs/Техническое задание.docx`](docs/Техническое%20задание.docx);
+- техническое задание (ГОСТ 34.602–2020) — [`docs/ТЗ.docx`](docs/ТЗ.docx);
 - пояснительная записка (ГОСТ 34.201–2020, ГОСТ 19.106–78, включая текст программы по ГОСТ 19.401–78) — [`docs/Пояснительная записка.docx`](docs/Пояснительная%20записка.docx);
 - руководство администратора (ГОСТ 34.201–2020) — [`docs/Руководство администратора.docx`](docs/Руководство%20администратора.docx).
 
@@ -174,6 +184,16 @@ npx newman run kurs-collection.postman_collection.json \
 
 ## Безопасность
 
-Ранее реальный пароль БД попадал в `config/db.php` и историю Git. Пароль БД
-следует сменить в панели Hestia. В текущей версии credentials вынесены в
-`config/db.local.php` (исключён из Git). Не публикуйте `.vscode/sftp.json`.
+- пароли хранятся только в виде bcrypt-хешей;
+- клиент получает Bearer-токен, а в таблице `users` хранится лишь его
+  SHA-256-хеш, поэтому утечка дампа не раскрывает действующие токены;
+- токен аннулируется при выходе, смене пароля и повторном входе;
+- параметры подключения к БД задаются в `config/db.local.php` (исключён из Git)
+  или переменными окружения `DB_DSN`, `DB_USERNAME`, `DB_PASSWORD`;
+- ключ `COOKIE_VALIDATION_KEY` задаётся переменной окружения, в репозитории
+  остаётся только безопасное значение для разработки;
+- передача данных защищена HTTPS; CORS разрешает любой origin, но без передачи
+  cookie (`Access-Control-Allow-Credentials: false`).
+
+Не публикуйте `.vscode/sftp.json` и `config/db.local.php` — они содержат
+параметры доступа к стенду.
