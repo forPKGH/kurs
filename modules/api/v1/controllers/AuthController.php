@@ -44,6 +44,15 @@ class AuthController extends ApiController
     return $this->validationError($form->errors);
   }
 
+  public function actionLogout()
+  {
+    $user = Yii::$app->user->identity;
+    $user->token = null;
+    $user->save(false);
+
+    return $this->noContent();
+  }
+
   public function actionDoctors()
   {
     $doctors = DoctorResource::find()->where(['is_active' => 1])->all();

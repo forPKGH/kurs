@@ -45,6 +45,7 @@ class UserUpdateForm extends Model
 
     if ($this->password !== null && $this->password !== '') {
       $user->setPassword($this->password);
+      $user->token = null;
     }
 
     if ($this->avatar) {

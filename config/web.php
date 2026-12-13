@@ -88,6 +88,7 @@ $config = [
                 'OPTIONS <path:.*>' => 'v1/auth/options',
                 'POST api/register' => 'v1/auth/register',
                 'POST api/login' => 'v1/auth/login',
+                'POST api/logout' => 'v1/auth/logout',
                 'GET api/doctors' => 'v1/auth/doctors',
                 'GET api/me' => 'v1/auth/me',
 
