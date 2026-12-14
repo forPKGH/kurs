@@ -19,13 +19,13 @@ class MedicineCreateForm extends Model
   public function rules(): array
   {
     return [
-      [['name', 'category_id', 'min_quantity', 'photo'], 'required'],
+      [['name', 'category_id', 'min_quantity'], 'required'],
       ['category_id', 'integer', 'min' => 1],
       ['category_id', 'exist', 'targetClass' => Category::class, 'targetAttribute' => 'id'],
       ['name', 'string', 'min' => 1, 'max' => 150],
       ['min_quantity', 'integer', 'min' => 0],
       ['description', 'string'],
-      ['photo', 'file', 'skipOnEmpty' => false, 'extensions' => ['jpg', 'jpeg', 'png'], 'maxSize' => 2 * 1024 * 1024],
+      ['photo', 'file', 'skipOnEmpty' => true, 'extensions' => ['jpg', 'jpeg', 'png'], 'maxSize' => 2 * 1024 * 1024],
     ];
   }
 
